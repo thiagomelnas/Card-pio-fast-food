@@ -1,0 +1,212 @@
+const express = require("express");
+const cors = require("cors");
+const fs = require("fs");
+const path = require("path");
+
+const app = express();
+
+// Middlewares
+app.use(cors());
+app.use(express.json());
+app.use(express.static(__dirname));
+
+// ---------- ARQUIVOS ----------
+const menuFile = path.join(__dirname, "menu.json");
+const pedidosFile = path.join(__dirname, "pedidos.json");
+
+// Garante que os arquivos existam
+if (!fs.existsSync(pedidosFile)) {
+fs.writeFileSync(pedidosFile, "[]");
+}
+
+// Carregar dados
+let menu = JSON.parse(fs.readFileSync(menuFile, "utf-8"));
+let pedidos = JSON.parse(fs.readFileSync(pedidosFile, "utf-8"));
+
+// ---------- ROTA TESTE ----------
+app.get("/", (req, res) => {
+res.send("API Fast Food Online funcionando");
+});
+
+// ---------- LISTAR MENU ----------
+app.get("/menu", (req, res) => {
+res.json(menu);
+});
+
+// ---------- CRIAR PEDIDO ----------
+app.post("/pedido", (req, res) => {
+const { nome, itens, total } = req.body;
+
+if (!nome || !itens || !total) {
+return res.status(400).json({
+erro: "Dados incompletos"
+});
+}
+
+const novoPedido = {
+id: Date.now(),
+nome,
+itens,
+total,
+data: new Date().toLocaleString()
+};
+
+pedidos.push(novoPedido);
+fs.writeFileSync(pedidosFile, JSON.stringify(pedidos, null, 2));
+
+res.json({
+mensagem: "Pedido recebido com sucesso",
+pedido: novoPedido
+});
+});
+
+// ---------- LISTAR PEDIDOS (ADMIN) ----------
+app.get("/pedidos", (req, res) => {
+res.json(pedidos);
+});
+
+// ---------- PAINEL ADMIN ----------
+app.get("/admin", (req, res) => {
+res.sendFile(path.join(__dirname, "admin.html"));
+});
+
+// ---------- PORTA ----------
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+console.log("Servidor rodando na porta " + PORT);
+});
+
+{
+"hamburgueres": [
+{
+"id": 1,
+"nome": "X-Burger",
+"descricao": "Pão, hambúrguer, queijo, alface e tomate",
+"preco": 12
+},
+{
+"id": 2,
+"nome": "X-Salada",
+"descricao": "Pão, hambúrguer, queijo, presunto, alface e tomate",
+"preco": 14
+},
+{
+"id": 3,
+"nome": "X-Bacon",
+"descricao": "Pão, hambúrguer, queijo, bacon e molho especial",
+"preco": 16
+},
+{
+"id": 4,
+"nome": "X-Tudo",
+"descricao": "Pão, 2 hambúrgueres, queijo, presunto, bacon, ovo, alface e tomate",
+"preco": 22
+}
+],
+"porcoes": [
+{
+"id": 5,
+"nome": "Batata Frita P",
+"preco": 8
+},
+{
+"id": 6,
+"nome": "Batata Frita M",
+"preco": 12
+},
+{
+"id": 7,
+"nome": "Batata Frita G",
+"preco": 16
+},
+{
+"id": 8,
+"nome": "Nuggets (10 un.)",
+"preco": 15
+}
+],
+"bebidas": [
+{
+"id": 9,
+"nome": "Refrigerante lata",
+"preco": 6
+},
+{
+"id": 10,
+"nome": "Refrigerante 600ml",
+"preco": 8
+},
+{
+"id": 11,
+"nome": "Refrigerante 2L",
+"preco": 12
+},
+{
+"id": 12,
+"nome": "Água",
+"preco": 4
+}
+]
+}
+
+pedidos.json
+
+h1 {
+  text-align: center;
+}
+
+.pedido {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 10px 0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.pedido b {
+  color: #333;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+button {
+  padding: 8px 15px;
+  border: none;
+  background: #28a745;
+  color: #fff;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #218838;
+}
+
+{
+"name": "fastfood-system",
+"version": "1.0.0",
+"description": "Sistema de pedidos online para fast food",
+"main": "server.js",
+"scripts": {
+"start": "node server.js"
+},
+"keywords": [
+"fastfood",
+"node",
+"express",
+"delivery"
+],
+"author": "Thiago",
+"license": "ISC",
+"dependencies": {
+"express": "^4.18.2",
+"cors": "^2.8.5"
+}
+}
